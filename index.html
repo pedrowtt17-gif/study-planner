@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Planner | Organize seus estudos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      color: #20243a;
+    }
+    header {
+      background: #222b55;
+      color: white;
+      padding: 28px 8%;
+    }
+    header h1 { margin: 0; }
+    header p { color: #cbd2f0; }
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 15px #0000000b;
+    }
+    h2 { margin-top: 0; }
+    .subject {
+      display: flex;
+      justify-content: space-between;
+      margin: 16px 0 7px;
+    }
+    .bar {
+      height: 10px;
+      background: #e8eaf2;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      background: #6578df;
+      border-radius: 20px;
+    }
+    input, button {
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+    }
+    button {
+      background: #586bd2;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: #4356bd; }
+    li { margin: 12px 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    .stat {
+      background: #eef0ff;
+      padding: 18px;
+      border-radius: 10px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 8px;
+    }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Study Planner</h1>
+  <p>Organize seus estudos. Acompanhe sua evolução. Alcance seus objetivos.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Dashboard</h2>
+    <div class="stats">
+      <div class="stat">Matérias cadastradas<strong id="total">5</strong></div>
+      <div class="stat">Tarefas concluídas<strong id="done">0</strong></div>
+      <div class="stat">Progresso geral<strong id="progress">0%</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Progresso por matéria</h2>
+    <div id="subjects"></div>
+  </section>
+
+  <section class="card">
+    <h2>Lista de tarefas</h2>
+    <input id="taskInput" placeholder="Digite uma tarefa..." />
+    <button onclick="addTask()">Adicionar</button>
+    <ul id="tasks"></ul>
+  </section>
+</main>
+
+<footer>
+  Study Planner — Independent educational project.
+</footer>
+
+<script>
+  const subjects = [
+    { name: "Matemática", progress: 0 },
+    { name: "Linguagens", progress: 0 },
+    { name: "Ciências da Natureza", progress: 0 },
+    { name: "Ciências Humanas", progress: 0 },
+    { name: "Redação", progress: 0 }
+  ];
+
+  const subjectArea = document.getElementById("subjects");
+
+  subjects.forEach((subject, index) => {
+    subjectArea.innerHTML += `
+      <div class="subject">
+        <strong>${subject.name}</strong>
+        <span>${subject.progress}%</span>
+      </div>
+      <div class="bar">
+        <div class="fill" id="bar${index}"
+          style="width:${subject.progress}%"></div>
+      </div>
+      <input type="range" min="0" max="100" value="0"
+        oninput="updateProgress(${index}, this.value)">
+    `;
+  });
+
+  function updateProgress(index, value) {
+    subjects[index].progress = Number(value);
+    document.getElementById("bar" + index).style.width = value + "%";
+    subjectArea.children[index * 3].lastElementChild.textContent = value + "%";
+
+    const average = Math.round(
+      subjects.reduce((sum, item) => sum + item.progress, 0) /
+      subjects.length
+    );
+    document.getElementById("progress").textContent = average + "%";
+  }
+
+  let tasksDone = 0;
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    if (!input.value.trim()) return;
+
+    const li = document.createElement("li");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+
+    checkbox.addEventListener("change", () => {
+      tasksDone += checkbox.checked ? 1 : -1;
+      document.getElementById("done").textContent = tasksDone;
+    });
+
+    li.append(checkbox, document.createTextNode(" " + input.value));
+    document.getElementById("tasks").appendChild(li);
+    input.value = "";
+  }
+</script>
+
+</body>
+</html>
